@@ -13,15 +13,15 @@ Production-hardened, multi-stage **DevSecOps Shift-Left Delivery Framework** for
 
 ```
 [ Phase 1: Lint & Validate ]  -->  [ Phase 2: Secret Scanning ]  -->  [ Phase 3: SAST & IaC Security ]
-• terraform fmt check              • TruffleHog deep scan              • Checkov compliance benchmark
-• TFLint azurerm ruleset           • GitLeaks pre-commit               • Trivy vulnerability checks
+ï¿½ terraform fmt check              ï¿½ TruffleHog deep scan              ï¿½ Checkov compliance benchmark
+ï¿½ TFLint azurerm ruleset           ï¿½ GitLeaks pre-commit               ï¿½ Trivy vulnerability checks
                                                                                    |
        +---------------------------------------------------------------------------+
        |
        v
 [ Phase 4: FinOps Cost Gate ]  -->  [ Phase 5: Speculative Plan ]  -->  [ Phase 6: Production Gated Apply ]
-• Infracost PR delta comment        • Speculative plan artifact         • Manual Change Board Approval
-• Budget threshold validation       • Nightly drift detection           • Zero-downtime execution
+ï¿½ Infracost PR delta comment        ï¿½ Speculative plan artifact         ï¿½ Manual Change Board Approval
+ï¿½ Budget threshold validation       ï¿½ Nightly drift detection           ï¿½ Zero-downtime execution
 ```
 
 ---
@@ -38,11 +38,29 @@ Production-hardened, multi-stage **DevSecOps Shift-Left Delivery Framework** for
 
 ---
 
-## ?? Getting Started
+## Step-by-Step Execution Guide
 
-1. **GitHub Actions:** The workflow `.github/workflows/devsecops-pipeline.yml` executes automatically on pull requests and commits to `main`.
-2. **Azure DevOps:** Import `azure-pipelines.yml` into your Azure DevOps pipeline library and bind with an Azure Service Connection via OIDC workload identity.
-
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/gunjankumargaurav7350/devsecops-pipeline-framework.git
+   cd devsecops-pipeline-framework
+   ```
+2. **Inspect shift-left pipeline definitions & policies**
+   Review [.github/workflows/devsecops-pipeline.yml](./.github/workflows/devsecops-pipeline.yml) and [azure-pipelines.yml](./azure-pipelines.yml).
+3. **Copy workflow & policy templates into your target Terraform repository**
+   ```bash
+   cp .github/workflows/devsecops-pipeline.yml <target-repo>/.github/workflows/
+   cp azure-pipelines.yml <target-repo>/
+   ```
+4. **Run local pre-push security & format checks in your target repository**
+   ```bash
+   terraform fmt -check -recursive
+   terraform init -backend=false && terraform validate
+   tflint --init && tflint --recursive
+   checkov -d .
+   ```
+5. **Configure OIDC & pipeline secrets in GitHub / Azure DevOps**
+   Add `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, and `INFRACOST_API_KEY`, then open a Pull Request to trigger all 6 stages automatically.
 ---
 
 ## ?? Author & Inquiries
